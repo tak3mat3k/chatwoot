@@ -51,6 +51,24 @@ module Chatwoot
     enterprise_initializers = Rails.root.join('enterprise/config/initializers')
     Dir[enterprise_initializers.join('**/*.rb')].each { |f| require f } if enterprise_initializers.exist?
 
+    # Enable-enterprise overlay (overrides enterprise modules)
+    config.eager_load_paths << Rails.root.join('enable_enterprise/lib')
+    # rubocop:disable Rails/FilePath
+    config.eager_load_paths += Dir["#{Rails.root}/enable_enterprise/app/**"]
+    # rubocop:enable Rails/FilePath
+
+    enable_enterprise_initializers = Rails.root.join('enable_enterprise/config/initializers')
+    Dir[enable_enterprise_initializers.join('**/*.rb')].each { |f| require f } if enable_enterprise_initializers.exist?
+
+    # Custom overlay (highest priority, for custom code)
+    config.eager_load_paths << Rails.root.join('custom/lib')
+    # rubocop:disable Rails/FilePath
+    config.eager_load_paths += Dir["#{Rails.root}/custom/app/**"]
+    # rubocop:enable Rails/FilePath
+
+    custom_initializers = Rails.root.join('custom/config/initializers')
+    Dir[custom_initializers.join('**/*.rb')].each { |f| require f } if custom_initializers.exist?
+
     # Settings in config/environments/* take precedence over those specified here.
     # Application configuration can go into files in config/initializers
     # -- all .rb files in that directory are automatically loaded after loading

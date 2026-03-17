@@ -29,18 +29,20 @@ module ChatwootApp
     @custom ||= root.join('custom').exist?
   end
 
+  def self.enable_enterprise?
+    @enable_enterprise ||= root.join('enable_enterprise').exist?
+  end
+
   def self.help_center_root
     ENV.fetch('HELPCENTER_URL', nil) || ENV.fetch('FRONTEND_URL', nil)
   end
 
   def self.extensions
-    if custom?
-      %w[enterprise custom]
-    elsif enterprise?
-      %w[enterprise]
-    else
-      %w[]
-    end
+    result = []
+    result << 'enterprise' if enterprise?
+    result << 'enable_enterprise' if enable_enterprise?
+    result << 'custom' if custom?
+    result
   end
 
   def self.advanced_search_allowed?
